@@ -84,6 +84,8 @@ Before a public https deploy:
 
 `GET /health` returns `{ ok, mode, db }` and is the container health check. It returns 503 when SQLite cannot be queried.
 
+**Without Docker** (a VPS with pm2 or systemd, or a local smoke test): run `pnpm -r build`, then `pnpm --filter @floor/api start` with the same environment as the image (`NODE_ENV=production`, `DATABASE_URL`, `WEB_ORIGIN`, and `WEB_DIST` pointing at `apps/web/dist`). On Node 22 the API must start with `--experimental-wasm-modules`, because it loads Prisma's WebAssembly schema engine at boot. `pnpm start` passes the flag already. If your process manager runs `node apps/api/dist/index.js` directly, add the flag yourself (`node --experimental-wasm-modules apps/api/dist/index.js`) or set `NODE_OPTIONS=--experimental-wasm-modules`, which is what the Docker image does.
+
 A split deploy (dashboard on Vercel, API elsewhere) needs `VITE_API_BASE` set to the API origin plus `/api/v1` at **build** time, and `CORS_ORIGINS` on the API set to the dashboard origin. The supported setup is the single container above. `apps/web/vercel.json` only makes the dashboard's client routes resolve; it does not run the API. The image definition stays in `deploy/Dockerfile` so a Vercel project connected to this repo keeps building the dashboard instead of the container.
 
 ## Commands
